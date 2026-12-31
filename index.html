@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbital periyodik tablo</title>
+<meta name="claude:search" content="Türkçe etkileşimli periyodik tablo. Bir elemente tıklayınca son eklenen elektronun orbitali noktalı, döndürülebilir 3B şekil olarak çıkar; alt kabuk (subshell), elektron dizilimi ve orbital yarıçapı yazar. Açık gri zemin üzerinde s, p, d, f blokları dört renktedir. Interactive periodic table with orbital shapes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+:root{--bg:#e2e2e2;--ink:#121214;--mute:#56565c;--line:#bdbdc1;
+--s:#8a4a00;--p:#b8143c;--d:#4a34bd;--f:#0b6a78;--sl:#dcbd92;--pl:#eba9b4;--dl:#bdb5ea;--fl:#9bcbd0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:14px 16px 28px}
+.s{--c:var(--s);--l:var(--sl)}.p{--c:var(--p);--l:var(--pl)}.d{--c:var(--d);--l:var(--dl)}.f{--c:var(--f);--l:var(--fl)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav h1{font-size:16px;font-weight:600;margin:0 auto 0 0}
+nav button,nav input{height:44px;border:1px solid var(--line);border-radius:6px;background:#f1f1f1;padding:0 14px}
+nav button{cursor:pointer;font-weight:600}nav button:hover{background:#fff}
+nav input{width:190px}
+#stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px) minmax(0,1fr);grid-template-areas:"h h h" "a o b";align-items:center;column-gap:20px}
+#head{grid-area:h;text-align:center;line-height:1}
+#z{color:var(--c);font-weight:600;font-size:20px}
+#sym{font-size:64px;font-weight:800;letter-spacing:-.03em;margin:2px 0 4px}
+#name{font-size:17px;font-weight:500;color:var(--mute)}
+#orb{grid-area:o;width:100%;height:300px;display:block;touch-action:pan-y;cursor:grab}
+#orb:active{cursor:grabbing}
+#sub{grid-area:a}#rad{grid-area:b}
+.big{font-weight:800;line-height:1.1}
+#shell{font-size:52px;color:var(--c);letter-spacing:-.02em}#shell sup{font-size:.55em;line-height:0;vertical-align:.75em;margin-left:2px}
+#sub p,#rad p{margin:4px 0;font-size:15px}
+.mute{color:var(--mute)}
+sup,sub{line-height:0}
+#boxes{display:flex;gap:3px;margin:10px 0}
+#boxes span{width:30px;height:32px;border:1.5px solid var(--c);display:grid;place-items:center;font-size:17px;line-height:1;border-radius:3px;letter-spacing:-1px}
+#boxes .last{background:var(--c);color:#fff}
+#pm{font-size:36px}
+#scale{position:relative;height:16px;max-width:260px;margin:14px 0 2px;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 20%) 0 100%/100% 6px no-repeat;border-right:1px solid var(--ink)}
+#dot{position:absolute;bottom:-8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);transition:left .35s}
+#ends{display:flex;justify-content:space-between;max-width:260px;font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto;padding:4px 0 8px}
+#table{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));gap:3px;max-width:860px;margin:auto}
+#table button{height:34px;padding:0;border:1px solid var(--line);border-radius:3px;background:transparent;color:#6a6a70;font-weight:600;font-size:14px;cursor:pointer}
+#table .on{background:var(--l);border-color:color-mix(in srgb,var(--c) 45%,var(--l));color:var(--ink)}
+#table button:hover{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+#table .sel{background:var(--c);border-color:var(--c);color:#fff}
+#gap{grid-column:1/-1;height:6px}
+footer{max-width:860px;margin:10px auto 0;font-size:14px;color:var(--mute)}footer p{margin:0 0 6px}
+@media(max-width:700px){
+#stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"h h" "o o" "a b";align-items:start;row-gap:4px;margin-top:10px}
+#orb{height:240px}#sym{font-size:52px}#shell{font-size:40px}#pm{font-size:30px}#boxes{gap:2px}#boxes span{width:21px;height:26px;font-size:14px}
+nav h1{width:100%}nav input{flex:1;width:0}}
+@media(prefers-reduced-motion:reduce){#dot{transition:none}}
+</style>
+</head>
+<body>
+<main id="root" class="p">
+<nav>
+<h1>Son eklenen elektronun orbitali</h1>
+<input id="q" type="search" placeholder="Element ara" aria-label="Element adı, sembolü veya numarası" autocomplete="off">
+<button id="prev" aria-label="Önceki element">←</button>
+<button id="next" aria-label="Sonraki element">→</button>
+<button id="play">Sırayla doldur</button>
+</nav>
+<section id="stage">
+<div id="head" aria-live="polite"><div id="z"></div><div id="sym"></div><div id="name"></div></div>
+<canvas id="orb" role="img"></canvas>
+<div id="sub"><div id="shell" class="big"></div><p id="count"></p><div id="boxes" aria-hidden="true"></div><p id="last"></p><p id="conf"></p><p id="real" class="mute"></p></div>
+<div id="rad"><p>Orbital yarıçapı</p><div id="pm" class="big"></div><div id="scale"><i id="dot"></i></div><div id="ends"><span>0</span><span>500 pm</span></div></div>
+</section>
+<div class="scroll" id="wrap"><div id="table"></div></div>
+<footer>
+<p>İdeal dolum sırası gösterilir; krom ve bakır gibi bazı gerçek atomlar farklıdır, o elementlerde gerçek dizilim ayrıca yazar.</p>
+<p>Yarıçap, Slater kurallarıyla hesaplanan yaklaşık değerdir (atom yarıçapı değildir). Şekiller açısal dağılımı gösterir ve hepsi aynı boyda çizilir; gerçek büyüklük için yarıçap ölçeğine bakın. Şekli sürükleyerek döndürebilirsiniz.</p>
+</footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const SY='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const NM='Hidrojen Helyum Lityum Berilyum Bor Karbon Azot Oksijen Flor Neon Sodyum Magnezyum Alüminyum Silisyum Fosfor Kükürt Klor Argon Potasyum Kalsiyum Skandiyum Titanyum Vanadyum Krom Mangan Demir Kobalt Nikel Bakır Çinko Galyum Germanyum Arsenik Selenyum Brom Kripton Rubidyum Stronsiyum İtriyum Zirkonyum Niyobyum Molibden Teknesyum Rutenyum Rodyum Paladyum Gümüş Kadmiyum İndiyum Kalay Antimon Tellür İyot Ksenon Sezyum Baryum Lantan Seryum Praseodim Neodimyum Prometyum Samaryum Evropiyum Gadolinyum Terbiyum Disprosyum Holmiyum Erbiyum Tulyum İterbiyum Lütesyum Hafniyum Tantal Tungsten Renyum Osmiyum İridyum Platin Altın Cıva Talyum Kurşun Bizmut Polonyum Astatin Radon Fransiyum Radyum Aktinyum Toryum Protaktinyum Uranyum Neptünyum Plütonyum Amerikyum Küriyum Berkelyum Kaliforniyum Aynştaynyum Fermiyum Mendelevyum Nobelyum Lavrensiyum Rutherfordiyum Dubniyum Seaborgiyum Bohriyum Hassiyum Meitneriyum Darmstadtiyum Röntgenyum Kopernikyum Nihonyum Flerovyum Moskovyum Livermoryum Tennesin Oganesson'.split(' ');
+// Gerçek temel hâl dizilimi ideal sıradan ayrılan elementler
+const REAL={24:'[Ar] 3d5 4s1',29:'[Ar] 3d10 4s1',41:'[Kr] 4d4 5s1',42:'[Kr] 4d5 5s1',44:'[Kr] 4d7 5s1',45:'[Kr] 4d8 5s1',46:'[Kr] 4d10',47:'[Kr] 4d10 5s1',57:'[Xe] 5d1 6s2',58:'[Xe] 4f1 5d1 6s2',64:'[Xe] 4f7 5d1 6s2',78:'[Xe] 4f14 5d9 6s1',79:'[Xe] 4f14 5d10 6s1',89:'[Rn] 6d1 7s2',90:'[Rn] 6d2 7s2',91:'[Rn] 5f2 6d1 7s2',92:'[Rn] 5f3 6d1 7s2',93:'[Rn] 5f4 6d1 7s2',96:'[Rn] 5f7 6d1 7s2',103:'[Rn] 5f14 7s2 7p1'};
+const ORDER='1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p 6s 4f 5d 6p 7s 5f 6d 7p'.split(' ');
+const L={s:0,p:1,d:2,f:3},NSTAR=[0,1,2,3,3.7,4,4.2,4.3];
+const ORB={s:['s'],p:['p<sub>z</sub>','p<sub>x</sub>','p<sub>y</sub>'],
+d:['d<sub>z²</sub>','d<sub>xz</sub>','d<sub>yz</sub>','d<sub>x²−y²</sub>','d<sub>xy</sub>'],
+f:['f<sub>z³</sub>','f<sub>xz²</sub>','f<sub>yz²</sub>','f<sub>xyz</sub>','f<sub>z(x²−y²)</sub>','f<sub>x(x²−3y²)</sub>','f<sub>y(3x²−y²)</sub>']};
+const q3=Math.sqrt(3),q6=Math.sqrt(6)/4,q15=Math.sqrt(15),q10=Math.sqrt(10)/4;
+const Y={s:[()=>.8],p:[(x,y,z)=>z,x=>x,(x,y)=>y],
+d:[(x,y,z)=>(3*z*z-1)/2,(x,y,z)=>q3*x*z,(x,y,z)=>q3*y*z,(x,y)=>q3/2*(x*x-y*y),(x,y)=>q3*x*y],
+f:[(x,y,z)=>(5*z*z*z-3*z)/2,(x,y,z)=>q6*x*(5*z*z-1),(x,y,z)=>q6*y*(5*z*z-1),(x,y,z)=>q15*x*y*z,(x,y,z)=>q15/2*z*(x*x-y*y),(x,y)=>q10*x*(x*x-3*y*y),(x,y)=>q10*y*(3*x*x-y*y)]};
+
+// İdeal dizilim: [{n,t,e}], son öğe son elektronun alt kabuğu
+function fill(Z){const o=[];for(const k of ORDER){if(Z<=0)break;const e=Math.min(Z,4*L[k[1]]+2);o.push({n:+k[0],t:k[1],e});Z-=e}return o}
+// Slater: en olası uzaklık r = n*² a0 / Zetkin
+function radius(Z){const c=fill(Z),v=c[c.length-1],sp=v.t<'e'?v.t==='s'||v.t==='p':v.t!=='f';let S=0;
+ const g=t=>t==='s'||t==='p'?0:L[t]-1;
+ for(const k of c){const same=k.n===v.n&&g(k.t)===g(v.t);
+  if(same)S+=(k.e-(k===v?1:0))*(v.n===1?.3:.35);
+  else if(k.n<v.n||(k.n===v.n&&g(k.t)<g(v.t)))S+=k.e*(sp&&k.n===v.n-1?.85:1)}
+ return NSTAR[v.n]**2*52.9/(Z-S)}
+function place(Z){for(const[a,b]of[[57,8],[89,9]])if(Z>=a&&Z<a+14)return[b+1,Z-a+3];
+ if(Z===1)return[1,1];if(Z===2)return[1,18];
+ const c=[2,10,18,36,54,86,118];let r=1;while(Z>c[r])r++;
+ const i=Z-c[r-1],w=c[r]-c[r-1];return[r+1,i<=2?i:18-(c[r]-Z)]}
+const sup=s=>s.replace(/(\d[spdf])(\d+)/g,'$1<sup>$2</sup>');
+function conf(Z){const core=[86,54,36,18,10,2].find(c=>c<Z)||0,n=fill(core).length;
+ return(core?`[${SY[core-1]}] `:'')+fill(Z).slice(n).sort((a,b)=>a.n-b.n||L[a.t]-L[b.t]).map(k=>`${k.n}${k.t}${k.e}`).join(' ')}
+
+const E=SY.map((s,i)=>{const c=fill(i+1);return{s,name:NM[i],...c[c.length-1],r:radius(i+1)}});
+$('table').innerHTML=E.map((e,i)=>{const[r,c]=place(i+1);return`<button class="${e.t}" data-z="${i+1}" style="grid-row:${r};grid-column:${c}" title="${e.name}" aria-label="${i+1} ${e.name}, ${e.n}${e.t}${e.e}">${e.s}</button>`}).join('')+'<div id="gap" style="grid-row:8"></div>';
+const cells=[...$('table').querySelectorAll('button')];
+
+// Yüzeyden düzgün dağılımlı noktalar
+const cache={};
+function cloud(t,m){const key=t+m;if(cache[key])return cache[key];const F=Y[t][m],N=t==='s'?11000:t==='p'?7500:t==='d'?5200:3900,o=[];let tries=0;
+ while(o.length<N*3&&tries++<4e5){const z=2*Math.random()-1,a=2*Math.PI*Math.random(),s=Math.sqrt(1-z*z),x=s*Math.cos(a),y=s*Math.sin(a),r=Math.abs(F(x,y,z));
+  const h=.01,u=[-Math.sin(a),Math.cos(a),0],w=[-z*Math.cos(a),-z*Math.sin(a),s];
+  const gr=v=>{const X=x+h*v[0],Q=y+h*v[1],W=z+h*v[2],k=Math.hypot(X,Q,W);return(Math.abs(F(X/k,Q/k,W/k))-r)/h};
+  if(Math.random()*1.7<r*Math.hypot(r,gr(u),gr(w)))o.push(x*r,y*r,z*r)}
+ return cache[key]=new Float32Array(o)}
+
+const cv=$('orb'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+let Z=10,yaw=.7,pitch=.55,t0=-1e9,drag=null,timer=0,W=0,H=0,col='#b8143c',raf=0;
+function paint(now){raf=0;
+ const e=E[Z-1],k=2*L[e.t]+1,m=(e.e-1)%k,age=calm.matches?9e9:now-t0;
+ const fly=Math.min(1,age/320),grow=Math.min(1,Math.max(0,(age-260)/300)),R=Math.min(W,H)*.47;
+ const wob=age>320&&age<1300?.13*Math.exp(-(age-320)/260)*Math.cos((age-320)/70):0;
+ g.clearRect(0,0,W,H);g.fillStyle=col;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),X=W/2,V=H/2;
+ for(let i=0;i<Math.min(e.e,k);i++){
+  const pts=cloud(e.t,i),paired=e.e>k+i,isLast=i===m;
+  // tek elektron: noktaların %70i; çift: tamamı
+  const full=pts.length/3,one=full*.7,base=paired?full:one;
+  const n=Math.floor(isLast?(paired?one+(full-one)*grow:one*grow):base),sc=R*(isLast&&!paired?.3+.7*grow:1);
+  for(let pass=0;pass<2;pass++){g.globalAlpha=(pass?.8:.33)*(isLast?1:.72);
+   for(let j=0;j<n;j++){const x=pts[3*j],y=pts[3*j+1],z=pts[3*j+2];
+    const a=x*cy-y*sy,b=x*sy+y*cy,d=b*cp+z*sp;if(d>0!==!!pass)continue;
+    const v=z*cp-b*sp;let q=sc;if(wob){const u=(-a*.8+v*.6);q*=1+wob*(u>0?u:0)}
+    g.fillRect(X+a*q,V-v*q,1.25,1.25)}}}
+ g.globalAlpha=1;
+ if(fly<1){const s=1.5-1.0*fly,x=X-R*s*.9,y=V-R*s*.65,tx=x-50,ty=y-34,l=g.createLinearGradient(tx,ty,x,y);l.addColorStop(0,'transparent');l.addColorStop(1,col);
+  g.fillStyle=l;g.beginPath();g.moveTo(tx,ty);g.lineTo(x+2,y-4);g.lineTo(x-2,y+4);g.fill();g.fillStyle='#121214';g.beginPath();g.arc(x,y,4,0,7);g.fill()}
+ g.fillStyle='#121214';g.beginPath();g.arc(X,V,3.2,0,7);g.fill();
+ if(!calm.matches){if(!drag)yaw+=.006;ask()}}
+function ask(){if(!raf)raf=requestAnimationFrame(paint)}
+const ro=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);ask()});ro.observe(cv);
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];ask()};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+
+function show(z){Z=z;const e=E[z-1],k=2*L[e.t]+1,m=(e.e-1)%k,pm=Math.round(e.r);
+ $('root').className=e.t;col=getComputedStyle($('z')).color;
+ $('z').textContent=z;$('sym').textContent=e.s;$('name').textContent=e.name;
+ $('shell').innerHTML=`${e.n}${e.t}<sup>${e.e}</sup>`;
+ $('count').textContent=`${e.t} alt kabuğu (subshell): ${2*k} elektrondan ${e.e}`;
+ $('boxes').innerHTML=ORB[e.t].map((_,i)=>`<span class="${i===m?'last':''}">${i<e.e?'↑':''}${i+k<e.e?'↓':''}</span>`).join('');
+ $('last').innerHTML=`Son elektron: <b>${e.n}${ORB[e.t][m]}</b>`;
+ $('conf').innerHTML=sup(conf(z))+(z>=104?' <span class="mute">(tahmini)</span>':'');
+ $('real').innerHTML=REAL[z]?'Gerçekte: '+sup(REAL[z]):'';
+ $('pm').textContent=pm+' pm';$('dot').style.left=pm/5+'%';
+ cv.setAttribute('aria-label',`${e.name}: ${e.n}${e.t} orbitallerinin 3B şekli`);
+ cells.forEach((b,i)=>{b.classList.toggle('on',i<z);b.classList.toggle('sel',i===z-1);b.setAttribute('aria-pressed',i===z-1)});
+ const w=$('wrap'),b=cells[z-1];if(w.scrollWidth>w.clientWidth){const r=b.getBoundingClientRect(),o=w.getBoundingClientRect();if(r.left<o.left||r.right>o.right)w.scrollLeft+=r.left-o.left-w.clientWidth/2}
+ t0=performance.now();ask()}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='Sırayla doldur'}
+const go=d=>{stop();show((Z-1+d+118)%118+1)};
+$('table').onclick=e=>{const b=e.target.closest('button');if(b){stop();show(+b.dataset.z)}};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('play').onclick=()=>{if(timer)return stop();show(Z===118?1:Z);$('play').textContent='Durdur';timer=setInterval(()=>{if(Z===118)stop();else show(Z+1)},650)};
+$('q').oninput=()=>{const lo=s=>s.toLocaleLowerCase('tr').trim(),v=lo($('q').value);if(!v)return;
+ let i=E.findIndex((e,j)=>e.s.toLowerCase()===$('q').value.trim().toLowerCase()||String(j+1)===v||lo(e.name)===v);
+ if(i<0)i=E.findIndex(e=>lo(e.name).startsWith(v));if(i>=0){stop();show(i+1)}};
+addEventListener('keydown',e=>{if(e.target.id==='q'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}});
+const hot=window.claude?.hot,start=d=>{if(d?.q)$('q').value=d.q;show(d?.z||10)};
+hot?.snapshot?.(()=>({z:Z,q:$('q').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
